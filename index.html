@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="theme-color" content="#101426">
+
+<title>Renewly Budget</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{
+
+ margin:0;
+
+ font-family:Arial,sans-serif;
+
+ background:#0b1020;
+
+ color:#fff;
+
+ padding:20px;
+
+}
+
+header{
+
+ display:flex;
+
+ justify-content:space-between;
+
+ align-items:center;
+
+ margin-bottom:30px;
+
+}
+
+.logo{font-size:25px;font-weight:bold}
+
+.logo span{color:#8b7cff}
+
+h1{font-size:30px}
+
+.subtitle{color:#9ba6c5}
+
+nav{
+
+ display:flex;
+
+ gap:8px;
+
+ flex-wrap:wrap;
+
+ margin:20px 0;
+
+}
+
+button{
+
+ border:0;
+
+ border-radius:10px;
+
+ padding:12px 15px;
+
+ background:#8b7cff;
+
+ color:white;
+
+ font-weight:bold;
+
+ cursor:pointer;
+
+}
+
+nav button{background:#202945}
+
+nav button.active{background:#8b7cff}
+
+.card{
+
+ background:#141b31;
+
+ border:1px solid #293452;
+
+ border-radius:16px;
+
+ padding:18px;
+
+ margin-bottom:15px;
+
+}
+
+.grid{
+
+ display:grid;
+
+ grid-template-columns:repeat(4,1fr);
+
+ gap:12px;
+
+}
+
+.label{color:#9ba6c5;font-size:13px}
+
+.value{font-size:25px;font-weight:bold;margin-top:8px}
+
+input,select{
+
+ width:100%;
+
+ padding:12px;
+
+ border-radius:9px;
+
+ border:1px solid #394361;
+
+ background:#0b1020;
+
+ color:white;
+
+ margin:7px 0 15px;
+
+}
+
+.row{
+
+ display:flex;
+
+ justify-content:space-between;
+
+ align-items:center;
+
+ gap:10px;
+
+ padding:12px 0;
+
+ border-bottom:1px solid #293452;
+
+}
+
+.delete{background:#74374a;padding:8px}
+
+.page{display:none}
+
+.page.active{display:block}
+
+small{color:#9ba6c5}
+
+.tip{
+
+ background:#202945;
+
+ border-radius:12px;
+
+ padding:14px;
+
+ margin:10px 0;
+
+}
+
+@media(max-width:700px){
+
+ .grid{grid-template-columns:repeat(2,1fr)}
+
+ body{padding:14px}
+
+ h1{font-size:25px}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+ <div class="logo">renewly <span>budget</span></div>
+
+ <small>Gestion de budget</small>
+
+</header>
+
+<h1>Ton budget, en toute clarté.</h1>
+
+<p class="subtitle">Contrôle tes dépenses et tes abonnements.</p>
+
+<nav>
+
+ <button class="active" onclick="showPage('home',this)">Accueil</button>
+
+ <button onclick="showPage('subs',this)">Abonnements</button>
+
+ <button onclick="showPage('expenses',this)">Dépenses</button>
+
+ <button onclick="showPage('budget',this)">Mon budget</button>
+
+ <button onclick="showPage('tips',this)">Conseils</button>
+
+</nav>
+
+<!-- ACCUEIL -->
+
+<section id="home" class="page active">
+
+ <div class="grid">
+
+  <div class="card">
+
+   <div class="label">Revenu mensuel</div>
+
+   <div class="value" id="incomeDisplay">0 €</div>
+
+  </div>
+
+  <div class="card">
+
+   <div class="label">Dépenses mensuelles</div>
+
+   <div class="value" id="expensesDisplay">0 €</div>
+
+  </div>
+
+  <div class="card">
+
+   <div class="label">Argent restant</div>
+
+   <div class="value" id="remainingDisplay">0 €</div>
+
+  </div>
+
+  <div class="card">
+
+   <div class="label">Abonnements</div>
+
+   <div class="value" id="subsDisplay">0 €</div>
+
+  </div>
+
+ </div>
+
+ <div class="card">
+
+  <h3>Répartition du budget</h3>
+
+  <div class="row">
+
+   <span>Abonnements</span>
+
+   <strong id="subTotal">0 €</strong>
+
+  </div>
+
+  <div class="row">
+
+   <span>Autres dépenses</span>
+
+   <strong id="otherTotal">0 €</strong>
+
+  </div>
+
+  <p class="subtitle" id="budgetPercentage">Ajoute ton revenu pour commencer.</p>
+
+ </div>
+
+</section>
+
+<!-- ABONNEMENTS -->
+
+<section id="subs" class="page">
+
+ <div class="card">
+
+  <h2>Ajouter un abonnement</h2>
+
+  <input id="subName" placeholder="Nom du service">
+
+  <input id="subPrice" type="number" min="0.01" step="0.01" placeholder="Prix en €">
+
+  <select id="subFrequency">
+
+   <option value="monthly">Mensuel</option>
+
+   <option value="yearly">Annuel</option>
+
+   <option value="weekly">Hebdomadaire</option>
+
+  </select>
+
+  <label>Prochain paiement</label>
+
+  <input id="subDate" type="date">
+
+  <button onclick="addSub()">Ajouter</button>
+
+ </div>
+
+ <div class="card">
+
+  <h2>Mes abonnements</h2>
+
+  <div id="subList">Aucun abonnement.</div>
+
+ </div>
+
+</section>
+
+<!-- DEPENSES -->
+
+<section id="expenses" class="page">
+
+ <div class="card">
+
+  <h2>Ajouter une dépense</h2>
+
+  <input id="expenseName" placeholder="Nom de la dépense">
+
+  <input id="expensePrice" type="number" min="0.01" step="0.01" placeholder="Montant mensuel en €">
+
+  <select id="expenseCategory">
+
+   <option>Logement</option>
+
+   <option>Courses</option>
+
+   <option>Transport</option>
+
+   <option>Assurance</option>
+
+   <option>Loisirs</option>
+
+   <option>Shopping</option>
+
+   <option>Santé</option>
+
+   <option>Autre</option>
+
+  </select>
+
+  <button onclick="addExpense()">Ajouter</button>
+
+ </div>
+
+ <div class="card">
+
+  <h2>Mes dépenses</h2>
+
+  <div id="expenseList">Aucune dépense.</div>
+
+ </div>
+
+</section>
+
+<!-- BUDGET -->
+
+<section id="budget" class="page">
+
+ <div class="card">
+
+  <h2>Mon revenu mensuel</h2>
+
+  <input id="incomeInput" type="number" min="0" placeholder="Ton revenu net en €">
+
+  <button onclick="saveIncome()">Enregistrer</button>
+
+ </div>
+
+ <div class="card">
+
+  <h2>Simulateur de dépense</h2>
+
+  <p class="subtitle">Simule l'ajout d'une dépense mensuelle.</p>
+
+  <input id="simulation" type="number" min="0" placeholder="Montant en €">
+
+  <button onclick="simulate()">Simuler</button>
+
+  <p id="simulationResult"></p>
+
+ </div>
+
+</section>
+
+<!-- CONSEILS -->
+
+<section id="tips" class="page">
+
+ <div class="card">
+
+  <h2>Conseils automatiques</h2>
+
+  <div id="tipsList"></div>
+
+ </div>
+
+</section>
+
+<p class="subtitle" style="font-size:12px;margin-top:25px">
+
+Renewly Budget fournit des estimations simples. Tes données restent enregistrées dans le navigateur de cet appareil. Pas de connexion bancaire ni de synchronisation. Évite les informations sensibles sur un appareil partagé.
+
+</p>
+
+<script>
+
+const KEY="renewly_budget_v1";
+
+let data={
+
+ income:0,
+
+ subs:[],
+
+ expenses:[]
+
+};
+
+try{
+
+ const saved=JSON.parse(localStorage.getItem(KEY));
+
+ if(saved && Array.isArray(saved.subs) && Array.isArray(saved.expenses)){
+
+  data={...data,...saved};
+
+ }
+
+}catch(e){}
+
+function save(){
+
+ localStorage.setItem(KEY,JSON.stringify(data));
+
+}
+
+function euro(value){
+
+ return new Intl.NumberFormat("fr-FR",{
+
+  style:"currency",
+
+  currency:"EUR"
+
+ }).format(value||0);
+
+}
+
+function monthly(sub){
+
+ if(sub.frequency==="yearly")return sub.price/12;
+
+ if(sub.frequency==="weekly")return sub.price*52/12;
+
+ return sub.price;
+
+}
+
+function totalSubs(){
+
+ return data.subs.reduce((sum,s)=>sum+monthly(s),0);
+
+}
+
+function totalExpenses(){
+
+ return data.expenses.reduce((sum,e)=>sum+e.price,0);
+
+}
+
+function total(){
+
+ return totalSubs()+totalExpenses();
+
+}
+
+function showPage(id,button){
+
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+
+ document.getElementById(id).classList.add("active");
+
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+
+ button.classList.add("active");
+
+}
+
+function addSub(){
+
+ const name=document.getElementById("subName").value.trim();
+
+ const price=Number(document.getElementById("subPrice").value);
+
+ const frequency=document.getElementById("subFrequency").value;
+
+ const date=document.getElementById("subDate").value;
+
+ if(!name||price<=0){
+
+  alert("Entre un nom et un prix valide.");
+
+  return;
+
+ }
+
+ data.subs.push({name,price,frequency,date});
+
+ save();
+
+ document.getElementById("subName").value="";
+
+ document.getElementById("subPrice").value="";
+
+ render();
+
+}
+
+function addExpense(){
+
+ const name=document.getElementById("expenseName").value.trim();
+
+ const price=Number(document.getElementById("expensePrice").value);
+
+ const category=document.getElementById("expenseCategory").value;
+
+ if(!name||price<=0){
+
+  alert("Entre un nom et un montant valide.");
+
+  return;
+
+ }
+
+ data.expenses.push({name,price,category});
+
+ save();
+
+ document.getElementById("expenseName").value="";
+
+ document.getElementById("expensePrice").value="";
+
+ render();
+
+}
+
+function saveIncome(){
+
+ data.income=Math.max(0,Number(document.getElementById("incomeInput").value)||0);
+
+ save();
+
+ render();
+
+ alert("Revenu enregistré !");
+
+}
+
+function removeSub(index){
+
+ data.subs.splice(index,1);
+
+ save();
+
+ render();
+
+}
+
+function removeExpense(index){
+
+ data.expenses.splice(index,1);
+
+ save();
+
+ render();
+
+}
+
+function simulate(){
+
+ const amount=Math.max(0,Number(document.getElementById("simulation").value)||0);
+
+ const remaining=data.income-total()-amount;
+
+ document.getElementById("simulationResult").textContent=
+
+ data.income
+
+ ? "Après cette dépense, il resterait environ "+euro(remaining)+" par mois."
+
+ : "Renseigne d'abord ton revenu mensuel.";
+
+}
+
+function render(){
+
+ const subs=totalSubs();
+
+ const expenses=totalExpenses();
+
+ const all=subs+expenses;
+
+ const remaining=data.income-all;
+
+ document.getElementById("incomeDisplay").textContent=euro(data.income);
+
+ document.getElementById("expensesDisplay").textContent=euro(all);
+
+ document.getElementById("remainingDisplay").textContent=data.income?euro(remaining):"—";
+
+ document.getElementById("subsDisplay").textContent=euro(subs);
+
+ document.getElementById("subTotal").textContent=euro(subs);
+
+ document.getElementById("otherTotal").textContent=euro(expenses);
+
+ document.getElementById("incomeInput").value=data.income||"";
+
+ document.getElementById("budgetPercentage").textContent=
+
+ data.income
+
+ ? Math.min(100,all/data.income*100).toFixed(0)+" % du revenu saisi est affecté."
+
+ : "Ajoute ton revenu pour commencer.";
+
+ const subList=document.getElementById("subList");
+
+ subList.replaceChildren();
+
+ if(!data.subs.length){
+
+  subList.textContent="Aucun abonnement.";
+
+ }
+
+ data.subs.forEach((s,i)=>{
+
+  const row=document.createElement("div");
+
+  row.className="row";
+
+  const info=document.createElement("div");
+
+  const title=document.createElement("strong");
+
+  title.textContent=s.name;
+
+  const detail=document.createElement("div");
+
+  detail.append(document.createTextNode(
+
+   s.frequency==="yearly"?"Annuel":s.frequency==="weekly"?"Hebdomadaire":"Mensuel"
+
+  ));
+
+  info.append(title,detail);
+
+  const price=document.createElement("strong");
+
+  price.textContent=euro(monthly(s))+"/mois";
+
+  const del=document.createElement("button");
+
+  del.className="delete";
+
+  del.textContent="Supprimer";
+
+  del.onclick=()=>removeSub(i);
+
+  row.append(info,price,del);
+
+  subList.append(row);
+
+ });
+
+ const expenseList=document.getElementById("expenseList");
+
+ expenseList.replaceChildren();
+
+ if(!data.expenses.length){
+
+  expenseList.textContent="Aucune dépense.";
+
+ }
+
+ data.expenses.forEach((e,i)=>{
+
+  const row=document.createElement("div");
+
+  row.className="row";
+
+  const info=document.createElement("div");
+
+  const title=document.createElement("strong");
+
+  title.textContent=e.name;
+
+  const category=document.createElement("div");
+
+  category.textContent=e.category;
+
+  info.append(title,category);
+
+  const price=document.createElement("strong");
+
+  price.textContent=euro(e.price);
+
+  const del=document.createElement("button");
+
+  del.className="delete";
+
+  del.textContent="Supprimer";
+
+  del.onclick=()=>removeExpense(i);
+
+  row.append(info,price,del);
+
+  expenseList.append(row);
+
+ });
+
+ renderTips();
+
+}
+
+function renderTips(){
+
+ const box=document.getElementById("tipsList");
+
+ box.replaceChildren();
+
+ const tips=[];
+
+ if(!data.income){
+
+  tips.push(["Commence par ton revenu","Renseigne ton revenu mensuel pour obtenir une estimation."]);
+
+ }else{
+
+  if(total()>data.income){
+
+   tips.push(["Attention au budget","Les dépenses enregistrées dépassent le revenu saisi. Vérifie les montants."]);
+
+  }
+
+  if(totalSubs()/data.income>=0.10){
+
+   tips.push(["Tes abonnements","Ils représentent au moins 10 % du revenu saisi. Vérifie ceux que tu utilises encore."]);
+
+  }
+
+  if(!data.expenses.length){
+
+   tips.push(["Ajoute tes dépenses","Pense aux courses, transports et loisirs pour une estimation plus complète."]);
+
+  }
+
+  if(total()<=data.income){
+
+   tips.push(["Budget estimé positif","Tes dépenses enregistrées restent inférieures au revenu saisi. Pense aux dépenses occasionnelles."]);
+
+  }
+
+ }
+
+ tips.forEach(t=>{
+
+  const div=document.createElement("div");
+
+  div.className="tip";
+
+  const strong=document.createElement("strong");
+
+  strong.textContent=t[0];
+
+  const p=document.createElement("p");
+
+  p.textContent=t[1];
+
+  div.append(strong,p);
+
+  box.append(div);
+
+ });
+
+}
+
+render();
+
+</script>
+
+</body>
+
+</html>
